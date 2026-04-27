@@ -1,5 +1,6 @@
 import type { ApiResponse, HttpResponse, InternalRequestConfig } from './http';
 import type { HttpLogLevel } from './logger';
+import type { InternalSSEConnectConfig } from './sse';
 
 export type BusinessErrorCategory =
   | 'business'
@@ -27,4 +28,19 @@ export interface BusinessErrorResolverInput<T = unknown> {
 
 export type BusinessErrorResolver = <T = unknown>(
   input: BusinessErrorResolverInput<T>,
+) => BusinessErrorDefinition | undefined;
+
+export interface SSEBusinessErrorResolverInput<T = unknown> {
+  eventName: string;
+  rawData: string;
+  payload: {
+    code: number | string;
+    message: string;
+    data: T;
+  };
+  config: InternalSSEConnectConfig;
+}
+
+export type SSEBusinessErrorResolver = <T = unknown>(
+  input: SSEBusinessErrorResolverInput<T>,
 ) => BusinessErrorDefinition | undefined;

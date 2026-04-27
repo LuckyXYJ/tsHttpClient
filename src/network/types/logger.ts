@@ -8,7 +8,17 @@ export type HttpLogEventType =
   | 'request:cancel'
   | 'auth:refresh:start'
   | 'auth:refresh:success'
-  | 'auth:refresh:error';
+  | 'auth:refresh:error'
+  | 'sse:connect:start'
+  | 'sse:connect:open'
+  | 'sse:connect:error'
+  | 'sse:connect:close'
+  | 'sse:message'
+  | 'sse:reconnect:scheduled'
+  | 'sse:reconnect:start'
+  | 'sse:auth:refresh:start'
+  | 'sse:auth:refresh:success'
+  | 'sse:auth:refresh:error';
 
 export interface HttpLogEvent {
   type: HttpLogEventType;

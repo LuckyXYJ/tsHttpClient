@@ -69,6 +69,10 @@
 - 日志目前是 hook 机制
   - 具体落 SLS、Datadog、神策还是自研埋点平台，由业务侧注入 `HttpLogger`
 
+- SSE 当前已具备第一版实现
+  - 支持鉴权、签名、自动重连、业务错误映射、连接池管理
+  - 见 [docs/rn-sse-technical-plan.md](/Users/xyj/Desktop/RN/docs/rn-sse-technical-plan.md)
+
 ## 推荐接入方式
 
 1. 先用 `businessErrorMap` 统一核心错误码
