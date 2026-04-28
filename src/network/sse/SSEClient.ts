@@ -54,6 +54,8 @@ export class SSEClient implements ISSEClient {
       signer: this.signer,
       logger: this.options.logger,
       tokenExpiredCodes: this.options.tokenExpiredCodes,
+      businessErrorMap: this.options.businessErrorMap,
+      resolveBusinessError: this.options.resolveBusinessError,
       resolveAuthEvent: this.options.resolveAuthEvent,
       transportFactory: this.resolveTransportFactory(),
     });

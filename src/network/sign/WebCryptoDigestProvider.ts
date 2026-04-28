@@ -10,6 +10,13 @@ function encodeUtf8(input: string): Uint8Array {
   return new TextEncoder().encode(input);
 }
 
+function toArrayBufferView(input: Uint8Array): Uint8Array<ArrayBuffer> {
+  const buffer = new ArrayBuffer(input.byteLength);
+  const view = new Uint8Array(buffer);
+  view.set(input);
+  return view;
+}
+
 type MinimalSubtleCrypto = {
   digest(algorithm: string, data: BufferSource): Promise<ArrayBuffer>;
   importKey(
@@ -44,7 +51,7 @@ function getSubtleCrypto(): MinimalSubtleCrypto {
 export class WebCryptoDigestProvider implements DigestProvider {
   async sha256(content: string): Promise<string> {
     const subtle = getSubtleCrypto();
-    const digest = await subtle.digest('SHA-256', encodeUtf8(content));
+    const digest = await subtle.digest('SHA-256', toArrayBufferView(encodeUtf8(content)));
     return toHex(digest);
   }
 
@@ -52,12 +59,12 @@ export class WebCryptoDigestProvider implements DigestProvider {
     const subtle = getSubtleCrypto();
     const key = await subtle.importKey(
       'raw',
-      encodeUtf8(secret),
+      toArrayBufferView(encodeUtf8(secret)),
       { name: 'HMAC', hash: 'SHA-256' },
       false,
       ['sign'],
     );
-    const signature = await subtle.sign('HMAC', key, encodeUtf8(content));
+    const signature = await subtle.sign('HMAC', key, toArrayBufferView(encodeUtf8(content)));
     return toHex(signature);
   }
 }

@@ -18,7 +18,17 @@ export type HttpLogEventType =
   | 'sse:reconnect:start'
   | 'sse:auth:refresh:start'
   | 'sse:auth:refresh:success'
-  | 'sse:auth:refresh:error';
+  | 'sse:auth:refresh:error'
+  | 'voice:session:start'
+  | 'voice:session:stop'
+  | 'voice:session:cancel'
+  | 'voice:ws:open'
+  | 'voice:ws:error'
+  | 'voice:ws:close'
+  | 'voice:chunk:send'
+  | 'voice:result:partial'
+  | 'voice:result:final'
+  | 'voice:recorder:error';
 
 export interface HttpLogEvent {
   type: HttpLogEventType;

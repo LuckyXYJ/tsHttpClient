@@ -6,8 +6,8 @@ import { SSEClient } from '../../src/network/sse/SSEClient';
 import type { HttpLogEvent, HttpLogger } from '../../src/network/types/logger';
 import type { SignInput, SignResult, Signer, TokenBundle } from '../../src/network/types/token';
 import type {
-  InternalSSEConnectConfig,
   SSETransport,
+  SSETransportOpenConfig,
   SSETransportHandlers,
 } from '../../src/network/types/sse';
 
@@ -42,11 +42,11 @@ class MockLogger implements HttpLogger {
 
 class MockTransport implements SSETransport {
   public handlers: SSETransportHandlers | null = null;
-  public openConfigs: InternalSSEConnectConfig[] = [];
+  public openConfigs: SSETransportOpenConfig[] = [];
   public closeReasons: Array<string | undefined> = [];
 
   async open(
-    config: InternalSSEConnectConfig,
+    config: SSETransportOpenConfig,
     handlers: SSETransportHandlers,
   ): Promise<void> {
     this.openConfigs.push({

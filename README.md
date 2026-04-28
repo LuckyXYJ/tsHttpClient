@@ -9,12 +9,14 @@
 - 日志埋点
 - SSE 长连接
 - SSE 连接池管理
+- WebSocket 语音采集上传
 
 ## 目录
 
 - 网络实现入口：[src/network/index.ts](/Users/xyj/Desktop/RN/src/network/index.ts:1)
 - HTTP 方案：[docs/rn-network-library-plan.md](/Users/xyj/Desktop/RN/docs/rn-network-library-plan.md)
 - SSE 方案：[docs/rn-sse-technical-plan.md](/Users/xyj/Desktop/RN/docs/rn-sse-technical-plan.md)
+- 语音 demo：[examples/voice-demo/index.ts](/Users/xyj/Desktop/RN/examples/voice-demo/index.ts:1)
 - 最小 demo：[examples/minimal-demo/index.ts](/Users/xyj/Desktop/RN/examples/minimal-demo/index.ts:1)
 
 ## 命令

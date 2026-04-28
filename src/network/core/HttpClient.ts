@@ -60,17 +60,19 @@ export class HttpClient implements IRequestClient {
   ): Promise<T> {
     const internalConfig = this.normalizeConfig(config);
 
-    return this.execute<T>(internalConfig);
+    return this.execute<T, D>(internalConfig);
   }
 
-  private async execute<T>(config: InternalRequestConfig): Promise<T> {
+  private async execute<T, D = unknown>(config: InternalRequestConfig<D>): Promise<T> {
     const executableConfig = cloneConfig(config);
 
     try {
       const finalConfig = await this.runRequestPipeline(executableConfig);
       this.logRequestStart(finalConfig);
       const response = await this.options.adapter.request<ApiResponse<T>>(finalConfig);
-      const interceptedResponse = await this.responseInterceptors.runFulfilled(response);
+      const interceptedResponse = (await this.responseInterceptors.runFulfilled(
+        response as HttpResponse,
+      )) as HttpResponse<ApiResponse<T>>;
       const businessData = await this.handleBusinessResponse<T>(interceptedResponse);
       this.logRequestSuccess(interceptedResponse);
       return businessData;
@@ -197,7 +199,9 @@ export class HttpClient implements IRequestClient {
   private async runRequestPipeline<TData = unknown>(
     config: InternalRequestConfig<TData>,
   ): Promise<InternalRequestConfig<TData>> {
-    const interceptedConfig = await this.requestInterceptors.runFulfilled(cloneConfig(config));
+    const interceptedConfig = (await this.requestInterceptors.runFulfilled(
+      cloneConfig(config) as InternalRequestConfig,
+    )) as InternalRequestConfig<TData>;
     return this.attachAuthAndSign(interceptedConfig);
   }
 

@@ -10,10 +10,16 @@ import type {
   SSEMessageEvent,
   SSERawEvent,
   SSETransport,
+  SSETransportOpenConfig,
 } from '../types/sse';
 import { mergeHeaders } from '../utils/mergeHeaders';
 import { extractPathname, joinURL } from '../utils/url';
 import { SSEParser } from './SSEParser';
+
+type ReconnectConfig = Pick<
+  InternalSSEConnectConfig<any>,
+  'reconnectInterval' | 'reconnectBackoffMultiplier' | 'reconnectMaxInterval' | '_reconnectCount'
+>;
 
 type Listener<T> = (message: SSEMessageEvent<T>) => void;
 
@@ -25,7 +31,7 @@ function createConnectionId(): string {
   return `sse-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function normalizeReconnectDelay(config: InternalSSEConnectConfig): number {
+function normalizeReconnectDelay(config: ReconnectConfig): number {
   const base = config.reconnectInterval ?? 1000;
   const multiplier = config.reconnectBackoffMultiplier ?? 1.5;
   const max = config.reconnectMaxInterval ?? 15000;
@@ -67,7 +73,7 @@ export interface SSEConnectionDependencies {
         message: string;
         data: unknown;
       };
-      config: InternalSSEConnectConfig;
+      config: InternalSSEConnectConfig<any>;
     },
   ) => BusinessErrorDefinition | undefined;
   resolveAuthEvent?: (eventName: string, rawData: string) => {
@@ -204,7 +210,7 @@ export class SSEConnection<T = unknown> implements ISSEConnection<T> {
     });
 
     try {
-      await this.transport.open(preparedConfig, {
+      await this.transport.open(this.toTransportConfig(preparedConfig), {
         onOpen: () => {
           this.updateState('open');
           this.currentConfig._reconnectCount = 0;
@@ -260,9 +266,16 @@ export class SSEConnection<T = unknown> implements ISSEConnection<T> {
     const token = await this.dependencies.tokenManager.getAccessToken();
     const headers = mergeHeaders(this.currentConfig.headers);
 
+    delete headers.Authorization;
+    delete headers['X-Access-Token'];
+    delete headers['X-Timestamp'];
+    delete headers['X-Nonce'];
+    delete headers['X-Sign'];
+    delete headers['Last-Event-ID'];
+
     if (token) {
-      headers.Authorization = headers.Authorization ?? `Bearer ${token}`;
-      headers['X-Access-Token'] = headers['X-Access-Token'] ?? token;
+      headers.Authorization = `Bearer ${token}`;
+      headers['X-Access-Token'] = token;
     }
 
     if (this.currentConfig._lastEventId) {
@@ -537,6 +550,7 @@ export class SSEConnection<T = unknown> implements ISSEConnection<T> {
         }),
       );
     }, heartbeatTimeout);
+    (this.heartbeatTimer as { unref?: () => void }).unref?.();
   }
 
   private clearHeartbeatTimer(): void {
@@ -556,12 +570,6 @@ export class SSEConnection<T = unknown> implements ISSEConnection<T> {
     eventName: string,
     rawData: string,
   ): BusinessErrorDefinition | undefined {
-    const resolved = this.dependencies.resolveBusinessError?.(eventName, rawData);
-
-    if (resolved) {
-      return resolved;
-    }
-
     try {
       const parsed = JSON.parse(rawData) as { code?: number | string };
 
@@ -576,7 +584,7 @@ export class SSEConnection<T = unknown> implements ISSEConnection<T> {
         return mapped;
       }
 
-      if (!this.currentConfig.resolveBusinessError) {
+      if (!this.currentConfig.resolveBusinessError && !this.dependencies.resolveBusinessError) {
         return undefined;
       }
 
@@ -589,7 +597,18 @@ export class SSEConnection<T = unknown> implements ISSEConnection<T> {
         data: parsed,
       };
 
-      return this.currentConfig.resolveBusinessError({
+      const resolved = this.dependencies.resolveBusinessError?.({
+        eventName,
+        rawData,
+        payload,
+        config: this.currentConfig as InternalSSEConnectConfig<any>,
+      });
+
+      if (resolved) {
+        return resolved;
+      }
+
+      return this.currentConfig.resolveBusinessError?.({
         eventName,
         rawData,
         payload,
@@ -640,5 +659,18 @@ export class SSEConnection<T = unknown> implements ISSEConnection<T> {
         ...(options?.meta ?? {}),
       },
     });
+  }
+
+  private toTransportConfig(
+    config: InternalSSEConnectConfig<T>,
+  ): SSETransportOpenConfig {
+    return {
+      url: config.url,
+      baseURL: config.baseURL,
+      headers: config.headers,
+      params: config.params,
+      timeout: config.timeout,
+      withCredentials: config.withCredentials,
+    };
   }
 }

@@ -38,7 +38,7 @@ export interface SSEBusinessErrorResolverInput<T = unknown> {
     message: string;
     data: T;
   };
-  config: InternalSSEConnectConfig;
+  config: InternalSSEConnectConfig<any>;
 }
 
 export type SSEBusinessErrorResolver = <T = unknown>(

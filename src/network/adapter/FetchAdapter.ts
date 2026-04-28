@@ -13,6 +13,12 @@ type XHREventTargetLike = {
   onprogress: ((event: ProgressEvent<EventTarget>) => void) | null;
 };
 
+type XHRBody =
+  | XMLHttpRequestBodyInit
+  | Document
+  | null
+  | undefined;
+
 function parseHeaders(headers: Headers): Record<string, string> {
   const result: Record<string, string> = {};
 
@@ -57,6 +63,16 @@ function serializeBody(data: unknown): BodyInit | undefined {
   }
 
   return JSON.stringify(data);
+}
+
+function serializeXHRBody(data: unknown): XHRBody {
+  const body = serializeBody(data);
+
+  if (body === undefined) {
+    return undefined;
+  }
+
+  return body as XMLHttpRequestBodyInit;
 }
 
 function shouldUseJsonBody(data: unknown): boolean {
@@ -335,7 +351,7 @@ export class FetchAdapter implements HttpAdapter {
       config.signal?.addEventListener('abort', relayAbort, { once: true });
 
       try {
-        xhr.send(['GET', 'DELETE'].includes(method) ? undefined : serializeBody(config.data));
+        xhr.send(['GET', 'DELETE'].includes(method) ? undefined : serializeXHRBody(config.data));
       } catch (error) {
         config.signal?.removeEventListener('abort', relayAbort);
         reject(createTransportError(config, error, false));

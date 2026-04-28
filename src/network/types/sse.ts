@@ -119,9 +119,18 @@ export interface SSETransportHandlers {
   onClosed(reason?: string): void;
 }
 
+export interface SSETransportOpenConfig {
+  url: string;
+  baseURL?: string;
+  headers?: Record<string, string>;
+  params?: Record<string, unknown>;
+  timeout?: number;
+  withCredentials?: boolean;
+}
+
 export interface SSETransport {
   open(
-    config: InternalSSEConnectConfig,
+    config: SSETransportOpenConfig,
     handlers: SSETransportHandlers,
   ): Promise<void>;
   close(reason?: string): void;

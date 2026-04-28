@@ -1,7 +1,7 @@
 import { HttpError } from '../errors/HttpError';
 import type {
-  InternalSSEConnectConfig,
   SSETransport,
+  SSETransportOpenConfig,
   SSETransportHandlers,
 } from '../types/sse';
 import { stringifyQuery } from '../utils/query';
@@ -27,7 +27,7 @@ function parseRawHeaders(rawHeaders: string): Record<string, string> {
 }
 
 function createSSEError(
-  config: InternalSSEConnectConfig,
+  config: SSETransportOpenConfig,
   options: {
     message: string;
     status?: number;
@@ -64,7 +64,7 @@ export class XHRSSETransport implements SSETransport {
   ) {}
 
   async open(
-    config: InternalSSEConnectConfig,
+    config: SSETransportOpenConfig,
     handlers: SSETransportHandlers,
   ): Promise<void> {
     this.close();
